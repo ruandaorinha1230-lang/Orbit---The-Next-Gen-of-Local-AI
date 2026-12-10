@@ -31,7 +31,7 @@ def test_explicit_user_request_never_bypasses_mutation_confirmation():
     "name",
     [
         "agenda_add", "agenda_cancel", "agenda_clear", "close_application",
-        "create_file", "focus_accessible_window", "forget_preference",
+        "create_file", "delete_file", "focus_accessible_window", "forget_preference",
         "manage_window", "obs_record", "open_application", "open_url",
         "remember_preference",
         "take_screenshot", "timer_cancel", "timer_pause", "timer_resume",
