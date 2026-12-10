@@ -1,6 +1,7 @@
 import pytest
 
 from orbit.llm import prompts
+from orbit.memory import store as memory_store
 
 
 def test_style_instructions_bound_and_isolate_custom_text():
@@ -48,6 +49,21 @@ def test_system_prompt_uses_configured_default_name(monkeypatch):
     prompt = prompts.assistant_system_prompt()
 
     assert prompt.startswith("Você é Lyra")
+
+
+def test_invalid_memory_does_not_break_prompt_and_is_reported_without_deletion(
+    tmp_path, monkeypatch,
+):
+    memory_file = tmp_path / "memory.json"
+    memory_file.write_text("not json", encoding="utf-8")
+    monkeypatch.setattr(memory_store, "MEMORY_FILE", memory_file)
+    monkeypatch.setattr(prompts, "user_memory_load", memory_store.user_memory_load)
+
+    prompt = prompts.assistant_system_prompt(assistant_name="Orbit")
+
+    assert "memória local não pôde ser carregada e foi preservada" in prompt
+    assert "Preferências locais que a pessoa pediu para lembrar:" not in prompt
+    assert memory_file.read_text(encoding="utf-8") == "not json"
 
 
 @pytest.mark.parametrize(

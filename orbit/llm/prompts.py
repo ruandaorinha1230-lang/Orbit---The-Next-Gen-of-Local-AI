@@ -96,7 +96,14 @@ def assistant_system_prompt(
             "ambiguidade, pergunte antes de agir. Toda ação que altere dados ou estado "
             "exige confirmação explícita."
         )
-    memory = user_memory_load()
+    try:
+        memory = user_memory_load()
+    except ValueError:
+        memory = []
+        base += (
+            " A memória local não pôde ser carregada e foi preservada; informe "
+            "a pessoa usuária que as preferências salvas não foram carregadas."
+        )
     if memory:
         base += " Preferências locais que a pessoa pediu para lembrar: " + "; ".join(memory) + "."
     return base
