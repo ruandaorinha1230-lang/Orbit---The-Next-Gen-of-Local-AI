@@ -32,7 +32,6 @@ _REVERSIBLE_ACTIONS = {
     "timer_pause",
     "timer_resume",
     "timer_start",
-    "type_accessible_text",
     "volume_control",
 }
 _IRREVERSIBLE_ACTIONS = {

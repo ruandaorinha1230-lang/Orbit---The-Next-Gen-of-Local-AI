@@ -12,6 +12,7 @@ from orbit.system.approval import ActionRisk, classify_action, requires_user_app
         ("remember_preference", {}, ActionRisk.REVERSIBLE),
         ("manage_window", {"action": "maximize"}, ActionRisk.REVERSIBLE),
         ("close_application", {}, ActionRisk.IRREVERSIBLE),
+        ("type_accessible_text", {}, ActionRisk.IRREVERSIBLE),
         ("manage_window", {"action": "close"}, ActionRisk.IRREVERSIBLE),
         ("some_future_action", {}, ActionRisk.IRREVERSIBLE),
     ],
