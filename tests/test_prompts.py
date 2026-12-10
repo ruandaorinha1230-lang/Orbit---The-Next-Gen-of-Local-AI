@@ -1,3 +1,5 @@
+import pytest
+
 from orbit.llm import prompts
 
 
@@ -46,3 +48,54 @@ def test_system_prompt_uses_configured_default_name(monkeypatch):
     prompt = prompts.assistant_system_prompt()
 
     assert prompt.startswith("Você é Lyra")
+
+
+@pytest.mark.parametrize(
+    ("personality", "expected_personality"),
+    [
+        ("companion", "Acolhedora e natural"),
+        ("direct", "Direta e organizada"),
+        ("playful", "Leve e espirituosa"),
+        ("formal", "Polida e profissional"),
+    ],
+)
+@pytest.mark.parametrize(
+    ("detail", "expected_detail"),
+    [
+        ("concise", "Prefira uma ou duas frases"),
+        ("balanced", "Use algumas frases claras"),
+        ("detailed", "Explique em etapas"),
+    ],
+)
+@pytest.mark.parametrize(
+    ("tone", "expected_tone"),
+    [
+        (0, "Tom mais neutro e contido."),
+        (30, "Tom equilibrado e cordial."),
+        (70, "Tom caloroso e expressivo"),
+    ],
+)
+def test_style_matrix_preserves_permission_and_safety_rules(
+    monkeypatch, personality, expected_personality, detail, expected_detail,
+    tone, expected_tone,
+):
+    monkeypatch.setattr(prompts, "user_memory_load", lambda: [])
+    preferences = {
+        "assistant_personality": personality,
+        "response_detail": detail,
+        "conversation_tone": tone,
+    }
+
+    style = prompts.assistant_style_instructions(preferences)
+    system_prompt = prompts.assistant_system_prompt(
+        use_tools=True,
+        assistant_name="Orbit",
+        preferences=preferences,
+    )
+
+    assert expected_personality in style
+    assert expected_detail in style
+    assert expected_tone in style
+    assert "não mudam fatos, ferramentas, permissões, confirmações" in style
+    assert "Não pesquise na internet nem acesse serviços externos" in system_prompt
+    assert "Toda ação que altere dados ou estado exige confirmação explícita" in system_prompt
