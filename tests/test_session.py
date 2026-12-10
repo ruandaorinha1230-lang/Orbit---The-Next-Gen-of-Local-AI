@@ -74,3 +74,15 @@ def test_session_summary_uses_configured_assistant_name(tmp_path, monkeypatch):
 
     assert "Lyra: resposta 0" in session.data["summary"]
     assert "Aurora:" not in session.data["summary"]
+
+
+def test_long_repeated_personal_fact_is_deduplicated_after_truncation(tmp_path):
+    session = ConversationSession(tmp_path / "session.json", assistant_name="Orbit")
+    prefix = "Eu moro em Lisboa "
+    fact = prefix + "x" * (300 - len(prefix))
+
+    session.record_exchange(fact, "Anotado.")
+    session.record_exchange(fact, "Anotado novamente.")
+
+    assert len(session.data["facts"]) == 1
+    assert session.data["facts"] == [fact[:240]]

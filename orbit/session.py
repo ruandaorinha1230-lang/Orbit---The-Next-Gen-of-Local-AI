@@ -151,8 +151,14 @@ class ConversationSession:
 
         if _PERSONAL_FACT.search(_normalize_words(user_text)):
             facts = self.data["facts"]
-            if user_text not in facts:
-                facts.append(user_text[:240])
+            fact = user_text[:240]
+            normalized_fact = _normalize_words(fact)
+            existing_facts = {
+                _normalize_words(str(saved_fact)[:240])
+                for saved_fact in facts
+            }
+            if normalized_fact not in existing_facts:
+                facts.append(fact)
             self.data["facts"] = facts[-24:]
 
         counts = self.data["topic_counts"]
