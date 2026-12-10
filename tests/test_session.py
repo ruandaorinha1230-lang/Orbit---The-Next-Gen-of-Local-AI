@@ -1,4 +1,6 @@
 import json
+import re
+import unicodedata
 
 import pytest
 
@@ -85,3 +87,26 @@ def test_long_repeated_personal_fact_is_deduplicated_after_truncation(tmp_path):
 
     assert len(session.data["facts"]) == 1
     assert session.data["facts"] == [fact[:240]]
+
+
+@pytest.mark.parametrize(
+    ("value", "aurora_result", "orbit_result"),
+    [
+        ("  ÁRVORE\tÇÃO ", "arvore cao", "arvore cao"),
+        ("Olá, MUNDO!", "ola, mundo!", "ola mundo"),
+        ("Coração / AÇÃO?", "coracao / acao?", "coracao acao"),
+        ("MAÇÃ; ça", "maca; ca", "maca ca"),
+    ],
+)
+def test_word_normalization_against_aurora(value, aurora_result, orbit_result):
+    aurora_result_actual = re.sub(
+        r"\s+",
+        " ",
+        unicodedata.normalize("NFKD", str(value))
+        .encode("ascii", "ignore")
+        .decode("ascii")
+        .casefold(),
+    ).strip()
+
+    assert aurora_result_actual == aurora_result
+    assert session_module._normalize_words(value) == orbit_result
