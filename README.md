@@ -1,8 +1,9 @@
 # Orbit
 
-Orbit é a base de uma assistente local derivada em parte da Aurora. O objetivo é
-manter o processamento no computador e construir uma aplicação em português
-brasileiro, com políticas de confirmação explícitas e memória local.
+Orbit é a base de uma assistente local. O objetivo é manter o processamento no
+computador e construir uma aplicação em português brasileiro, com políticas de
+confirmação explícitas e memória local. Consulte `NOTICE.md` para informações
+de proveniência dos módulos portados.
 
 > Este repositório está em scaffold. Ainda não há interface funcional, síntese
 > ou reconhecimento de voz, integração com modelos, nem cliente Ollama.
@@ -32,4 +33,4 @@ Consulte `AGENTS.md` e `.github/copilot-instructions.md` antes de contribuir.
 ## Licença e origem
 
 O projeto é distribuído sob GPL-3.0-only. Consulte `LICENSE` e `NOTICE.md`.
-Arquivos derivados da Aurora identificam sua origem e licença individualmente.
+Arquivos portados identificam sua origem e licença individualmente.

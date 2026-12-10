@@ -29,6 +29,7 @@ def test_memory_add_deduplicate_forget_and_bound_storage(tmp_path, monkeypatch):
     assert len(store.user_memory_load()) == store.MAX_PREFERENCES
     assert len(store.user_memory_load()[-1]) <= store.MAX_PREFERENCE_LENGTH
     assert memory_file.stat().st_mode & 0o777 == 0o600
+    assert memory_file.parent.stat().st_mode & 0o777 == 0o700
 
 
 def test_memory_rejects_corruption_without_overwriting(tmp_path, monkeypatch):

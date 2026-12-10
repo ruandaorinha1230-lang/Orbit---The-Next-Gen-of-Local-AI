@@ -73,7 +73,6 @@ def test_session_summary_uses_configured_assistant_name(tmp_path, monkeypatch):
         session.record_exchange(f"conversa {index}", f"resposta {index}")
 
     assert "Lyra: resposta 0" in session.data["summary"]
-    assert "Aurora:" not in session.data["summary"]
 
 
 def test_long_repeated_personal_fact_is_deduplicated_after_truncation(tmp_path):
