@@ -4,6 +4,7 @@
 """Local assistant prompt construction; web-search prompts are intentionally omitted."""
 from __future__ import annotations
 
+from ..config import settings_load
 from ..memory import user_memory_load
 
 
@@ -54,12 +55,14 @@ def assistant_style_instructions(preferences: object) -> str:
 def assistant_system_prompt(
     use_tools: bool = False,
     response_language: str = "Português brasileiro",
-    assistant_name: str = "Orbit",
+    assistant_name: str | None = None,
     user_name: str = "",
     preferences: dict | None = None,
     session_context: str = "",
 ) -> str:
     """Build a local-only system prompt without network or provider instructions."""
+    if assistant_name is None:
+        assistant_name = settings_load().get("assistant_name", "Orbit")
     assistant_name = " ".join(str(assistant_name or "Orbit").split())[:80] or "Orbit"
     base = (
         f"Você é {assistant_name}, assistente pessoal local. Responda em "

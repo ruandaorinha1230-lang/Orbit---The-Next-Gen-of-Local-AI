@@ -11,7 +11,7 @@ import unicodedata
 import uuid
 from pathlib import Path
 
-from .config import DATA_DIR
+from .config import DATA_DIR, settings_load
 
 SESSION_FILE = DATA_DIR / "conversation-session.json"
 _STOP_WORDS = {
@@ -50,8 +50,18 @@ def _empty_session() -> dict:
 
 
 class ConversationSession:
-    def __init__(self, path: str | os.PathLike[str] | None = None):
+    def __init__(
+        self,
+        path: str | os.PathLike[str] | None = None,
+        assistant_name: str | None = None,
+    ):
         self.path = Path(path) if path is not None else SESSION_FILE
+        configured_name = (
+            settings_load().get("assistant_name", "Orbit")
+            if assistant_name is None
+            else assistant_name
+        )
+        self.assistant_name = " ".join(str(configured_name or "Orbit").split())[:80] or "Orbit"
         self.data = _empty_session()
 
     def load(self) -> list[dict[str, str]]:
@@ -134,7 +144,7 @@ class ConversationSession:
             old_assistant = history.pop(0) if history else {"content": ""}
             line = (
                 f'Pessoa: {str(old_user.get("content", ""))[:120]} | '
-                f'Orbit: {str(old_assistant.get("content", ""))[:120]}'
+                f'{self.assistant_name}: {str(old_assistant.get("content", ""))[:120]}'
             )
             summary_lines = (self.data["summary"].splitlines() + [line])[-6:]
             self.data["summary"] = "\n".join(summary_lines)[-1200:]
